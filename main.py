@@ -1,39 +1,21 @@
-import pandas as pd
-import numpy as np
-import json
-import requests
-from io import StringIO
+        df.loc[i, 'REKOMENDASI_DETAIL'] = f"TAMBAH UNIT (Usulan dari: {best['ID_SPKLU']} - {best['Nama Stasiun']}, {best['KAPASITAS']} kW)"
+        df.loc[best.name, 'REKOMENDASI_DETAIL'] = f"POTENSI RELOKASI (Usulan ke: {rec['ID_SPKLU']} - {rec['Nama Stasiun']}; wajib verifikasi)"
+        df.loc[best.name, 'STATUS_RELOKASI'] = 'USULAN - BELUM DISETUJUI'
+    # Pengganti adalah alternatif layanan yang tetap beroperasi, bukan donor lain.
+    used_replacement = set()
+    for j in donors.index:
+        origin = df.loc[j]
+        pool = df[valid & df['UP3'].eq(origin['UP3']) & df['REKOMENDASI'].eq('OPTIMAL')
+                  & df[tx].gt(0) & ~df.index.isin(used | used_replacement)
+                  & df['Nama Stasiun'].ne(origin['Nama Stasiun'])]
+        if pool.empty:
+            df.loc[j, 'PENGGANTI_LOKASI'] = 'Tidak ada kandidat optimal; kaji cakupan layanan sebelum relokasi'
+            continue
+        replacement = pool.sort_values(['SCORE', tx], ascending=False).iloc[0]
+        used_replacement.add(replacement.name)
+        df.loc[j, 'PENGGANTI_LOKASI'] = f"Kandidat alternatif: {replacement['ID_SPKLU']} - {replacement['Nama Stasiun']} (verifikasi jarak dan kapasitas)"
+    return df
 
-URL_DATA = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQpro3esJDAdEsGRc-UbAtwqsUony4zn4jb6xtuAfAdEaJjtGLCkZMa75qMzi5-pnUdv3uiGfusHr_t/pub?gid=312487335&single=true&output=csv'
-URL_MATRIKS = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQpro3esJDAdEsGRc-UbAtwqsUony4zn4jb6xtuAfAdEaJjtGLCkZMa75qMzi5-pnUdv3uiGfusHr_t/pub?gid=1780305250&single=true&output=csv'
-
-# ================= FETCH DATA =================
-def fetch_csv(url):
-    res = requests.get(url)
-    if res.status_code != 200 or "html" in res.text.lower():
-        raise Exception("Gagal ambil CSV")
-    return pd.read_csv(StringIO(res.text))
-
-# ================= MATCHING SCORE =================
-def hitung_skor(donor_df, rec_row):
-    df_temp = donor_df.copy()
-    # Selisih kapasitas
-    df_temp['SELISIH_CAP'] = abs(df_temp['KAPASITAS'] - rec_row['KAPASITAS'])
-    max_cap = df_temp['SELISIH_CAP'].max()
-    df_temp['NORM_CAP'] = df_temp['SELISIH_CAP'] / (max_cap if max_cap != 0 else 1)
-    # Selisih skor TOPSIS
-    df_temp['SELISIH_SCORE'] = abs(df_temp['SCORE'] - rec_row['SCORE'])
-    max_score = df_temp['SELISIH_SCORE'].max()
-    df_temp['NORM_SCORE'] = df_temp['SELISIH_SCORE'] / (max_score if max_score != 0 else 1)
-    # Bobot
-    alpha = 0.6
-    beta = 0.4
-    # Skor akhir — makin kecil makin cocok
-    df_temp['SKOR_AKHIR'] = (
-        alpha * df_temp['NORM_CAP'] +
-        beta * df_temp['NORM_SCORE']
-    )
-    return df_temp.sort_values('SKOR_AKHIR')
 
 # ================= MAIN =================
 def main():
@@ -45,8 +27,10 @@ def main():
         df_m = df_m.set_index(df_m.columns[0]).astype(str)
         for col in df_m.columns:
             df_m[col] = df_m[col].str.replace(',', '.')
-        df_m = df_m.apply(pd.to_numeric, errors='coerce').fillna(0)
+        df_m = df_m.apply(pd.to_numeric, errors='coerce')
         matrix = df_m.values
+        if matrix.shape != (5, 5) or not np.isfinite(matrix).all() or (matrix <= 0).any():
+            raise ValueError("Matriks AHP harus 5x5 dengan nilai positif dan lengkap")
         weights = (matrix / matrix.sum(axis=0)).mean(axis=1)
         n = len(matrix)
         lambda_max = np.mean(np.dot(matrix, weights) / weights)
@@ -70,118 +54,35 @@ def main():
             df[col] = pd.to_numeric(
                 df[col].astype(str).str.replace(',', '.'),
                 errors='coerce'
-            ).fillna(0)
-        mat = df[keys].values
-
-        # ================= TOPSIS: Hitung Skor Kelayakan =================
-        norm = mat / np.sqrt((mat ** 2).sum(axis=0) + 1e-9)
-        weighted = norm * weights
-        benefit_idx = [0, 1, 2]  # Transaksi, Pengguna EV, Kapasitas → makin besar makin baik
-
-        ideal_pos = np.zeros(weighted.shape[1])
-        ideal_neg = np.zeros(weighted.shape[1])
-        for i in range(weighted.shape[1]):
-            if i in benefit_idx:
-                ideal_pos[i] = weighted[:, i].max()
-                ideal_neg[i] = weighted[:, i].min()
-            else:
-                ideal_pos[i] = weighted[:, i].min()
-                ideal_neg[i] = weighted[:, i].max()
-
-        d_pos = np.sqrt(((weighted - ideal_pos) ** 2).sum(axis=1))
-        d_neg = np.sqrt(((weighted - ideal_neg) ** 2).sum(axis=1))
-        df['SCORE'] = d_neg / (d_pos + d_neg + 1e-9)
-
-        # ================= KUANTIL: Bagi 3 Kategori =================
-        q_high = df['SCORE'].quantile(0.8)
-        q_low = df['SCORE'].quantile(0.2)
-
-        def rekom(row):
-            if row['SCORE'] >= q_high:
-                return "TAMBAH UNIT"
-            elif row['SCORE'] <= q_low:
-                return "POTENSI RELOKASI"
-            else:
-                return "OPTIMAL"
-
-        df['REKOMENDASI'] = df.apply(rekom, axis=1)
-        df['REKOMENDASI_DETAIL'] = df['REKOMENDASI']
-        df['PENGGANTI_LOKASI'] = "-"
-
-        # ==============================================================
-        # ✅ BAGIAN DIPERBAIKI: PENENTUAN DONOR & PENGGANTI
-        # ==============================================================
-
-        # 🟢 PENERIMA = yang butuh tambahan
-        penerima = df[df['REKOMENDASI'] == 'TAMBAH UNIT']
-
-        # 🔴 DONOR UTAMA = yang skornya paling rendah (RELOKASI)
-        donor_utama = df[df['REKOMENDASI'] == 'POTENSI RELOKASI'].copy()
-
-        # 🟡 DONOR CADANGAN = dari OPTIMAL yang skornya PALING RENDAH
-        # (paling mendekati batas relokasi → wajar dipindah kalau perlu)
-        optimal_terendah = df[df['REKOMENDASI'] == 'OPTIMAL'].sort_values('SCORE')
-        donor_cadangan = optimal_terendah.head(10)  # ambil 10 terbawah sebagai cadangan
-
-        # GABUNGKAN: Donor Utama duluan, baru Cadangan
-        donor = pd.concat([donor_utama, donor_cadangan])
-        used_donor = set()
-
-        # =============== PROSES PEMASANGAN PENERIMA ← DONOR ===============
-        for i, rec in penerima.iterrows():
-            # Cari dulu di UP3 yang sama
-            donor_same = donor[
-                (donor['UP3'] == rec['UP3']) &
-                (~donor.index.isin(used_donor))
-            ]
-            kandidat = None
-            if not donor_same.empty:
-                kandidat = hitung_skor(donor_same, rec)
-            else:
-                # Kalau tidak ada di wilayah sama → cari dari seluruh donor tersedia
-                donor_lain = donor[~donor.index.isin(used_donor)]
-                if not donor_lain.empty:
-                    kandidat = hitung_skor(donor_lain, rec)
-
-            # Kalau TIDAK ADA donor sama sekali
-            if kandidat is None or kandidat.empty:
-                df.loc[i, 'REKOMENDASI_DETAIL'] = "TAMBAH UNIT (Tanpa donor tersedia)"
-                continue
-
-            # ✅ Ambil yang PALING COCOK (nilai SKOR_AKHIR terkecil)
-            best = kandidat.iloc[0]
-            used_donor.add(best.name)
-
-            # Catat ke Penerima
-            df.loc[i, 'REKOMENDASI_DETAIL'] = (
-                f"TAMBAH UNIT (Dari: {best['ID_SPKLU']} - {best['Nama Stasiun']}, {best['KAPASITAS']} kW)"
             )
+        valid = (df[keys].notna().all(axis=1) & np.isfinite(df[keys]).all(axis=1)
+                 & df[keys].ge(0).all(axis=1) & df['KAPASITAS'].gt(0)
+                 & df[['ID_SPKLU', 'Nama Stasiun', 'UP3']].notna().all(axis=1)
+                 & ~df['ID_SPKLU'].duplicated(keep=False))
+        mat = df.loc[valid, keys].values
 
-            # Catat ke Donor
-            asal_donor = "RELOKASI" if best['REKOMENDASI'] == "POTENSI RELOKASI" else "OPTIMAL-CADANGAN"
-            df.loc[best.name, 'REKOMENDASI_DETAIL'] = (
-                f"POTENSI RELOKASI ({asal_donor}) → Ke: {rec['ID_SPKLU']} - {rec['Nama Stasiun']}"
-            )
+        df['SCORE'] = np.nan
+        if valid.any():
+            # ================= TOPSIS: Hitung Skor Kelayakan =================
+            norm = mat / np.sqrt((mat ** 2).sum(axis=0) + 1e-9)
+            weighted = norm * weights
+            benefit_idx = [0, 1, 2]  # Transaksi, Pengguna EV, Kapasitas → makin besar makin baik
 
-            # ==============================================================
-            # ✅ CARI PENGGANTI: dari RELOKASI LAIN di wilayah yang sama
-            # ==============================================================
-            kandidat_pengganti = df[
-                (df['UP3'] == best['UP3']) &
-                (df.index != best.name) &
-                (df['REKOMENDASI'] == 'POTENSI RELOKASI')  # ← dari RELOKASI
-            ]
+            ideal_pos = np.zeros(weighted.shape[1])
+            ideal_neg = np.zeros(weighted.shape[1])
+            for i in range(weighted.shape[1]):
+                if i in benefit_idx:
+                    ideal_pos[i] = weighted[:, i].max()
+                    ideal_neg[i] = weighted[:, i].min()
+                else:
+                    ideal_pos[i] = weighted[:, i].min()
+                    ideal_neg[i] = weighted[:, i].max()
 
-            if not kandidat_pengganti.empty:
-                # Pilih yang paling layak di antara RELOKASI lain untuk ditingkatkan
-                pengganti = kandidat_pengganti.sort_values('SCORE', ascending=False).iloc[0]
-                df.loc[best.name, 'PENGGANTI_LOKASI'] = (
-                    f"Pengganti di wilayah: {pengganti['ID_SPKLU']} - {pengganti['Nama Stasiun']}"
-                )
-            else:
-                df.loc[best.name, 'PENGGANTI_LOKASI'] = (
-                    "Tidak ada pengganti di wilayah yang sama"
-                )
+            d_pos = np.sqrt(((weighted - ideal_pos) ** 2).sum(axis=1))
+            d_neg = np.sqrt(((weighted - ideal_neg) ** 2).sum(axis=1))
+            df.loc[valid, 'SCORE'] = np.divide(d_neg, d_pos + d_neg, out=np.full_like(d_neg, 0.5), where=(d_pos + d_neg) > 0)
+
+        df = buat_rekomendasi(df, valid)
 
         # Urutkan hasil dari skor tertinggi
         df = df.sort_values(by='SCORE', ascending=False)
@@ -194,8 +95,8 @@ def main():
                 mapping[k]: round(float(w), 6)
                 for k, w in zip(keys, weights)
             },
-            "keterangan_donor_cadangan": "Diambil dari OPTIMAL skor terendah (mendekati batas relokasi)",
-            "keterangan_pengganti": "Dicari dari RELOKASI lain di wilayah yang sama untuk ditingkatkan"
+            "keterangan_donor_cadangan": "Tidak menggunakan SPKLU OPTIMAL sebagai donor",
+            "keterangan_pengganti": "Kandidat OPTIMAL aktif di UP3 yang sama; wajib verifikasi jarak dan kapasitas"
         }
         with open('ahp_results.json', 'w') as f:
             json.dump(ahp_output, f, indent=4)
