@@ -12,7 +12,7 @@ def fetch_csv(url):
     res = requests.get(url, timeout=30)
     if res.status_code != 200 or "html" in res.text.lower():
         raise Exception("Gagal ambil CSV")
-    return pd.read_csv(StringIO(res.text))
+    return pd.read_csv(StringIO(res.text), dtype=str)
 
 # Ambang relatif sementara; kalibrasi dengan data utilisasi aktual.
 Q_HIGH = 0.8
@@ -21,6 +21,11 @@ Q_LOW = 0.2
 
 RADIUS_KM = 25.0
 TOLERANSI_KAPASITAS = 0.20
+HARI = 30
+JAM = 24
+UTIL_TARGET = 0.30
+GROWTH = 1.20
+MIN_KW = 7.0
 RADIUS_PENGGANTI_KM = 25.0  # Asumsi awal, dapat disesuaikan
 
 
@@ -69,55 +74,111 @@ def buat_rekomendasi(df, valid):
         df[c] = '-'
     for c in ['JARAK_DONOR_KM', 'KAPASITAS_DONOR', 'SELISIH_KAPASITAS_PERSEN', 'PRIORITAS_MATCHING', 'ESTIMASI_BIAYA_RELOKASI', 'PENGHEMATAN', 'JARAK_PENGGANTI_KM', 'KAPASITAS_SETELAH_RELOKASI']:
         df[c] = np.nan
-    donors = df[df['REKOMENDASI'].eq('POTENSI RELOKASI')]
-    df.loc[donors.index, 'STATUS_RELOKASI'] = 'BELUM DIPASANGKAN'
-    receivers = df[df['REKOMENDASI'].eq('TAMBAH UNIT')].sort_values([tx, 'SCORE'], ascending=False)
-    used, used_replacement = set(), set()
+    df['KATEGORI_AWAL'] = df['REKOMENDASI']
+    df['RATA2KWH'] = df['RATA2KWH'].map(angka) if 'RATA2KWH' in df else np.nan
+    energy = df['RATA2KWH'].where(df['RATA2KWH'].ge(0) & np.isfinite(df['RATA2KWH']))
+    df['UTILISASI_ENERGI_PERSEN'] = energy / df['KAPASITAS'].where(df['KAPASITAS'].gt(0)) / (HARI * JAM) * 100
+    df['MIN_KAPASITAS_PENGGANTI'] = (energy * GROWTH / (HARI * JAM * UTIL_TARGET)).clip(lower=MIN_KW)
+    df['PERAN_RELOKASI'] = '-'
+    df['KAPASITAS_PASCA'] = df['KAPASITAS']
+    df['CATATAN_ENERGI'] = np.where(energy.isna(), 'RATA2KWH belum valid', 'Estimasi energi bulanan; verifikasi beban puncak')
+    for c in ['ID_PENERIMA', 'ID_DONOR_UTAMA', 'METODE_PENGGANTI', 'CATATAN_LOKASI_ASAL']:
+        df[c] = '-'
+    df['KAPASITAS_PENGGANTI'] = np.nan
+    donors = df[df['KATEGORI_AWAL'].isin(['POTENSI RELOKASI', 'OPTIMAL'])].copy()
+    df.loc[df['KATEGORI_AWAL'].eq('POTENSI RELOKASI'), 'STATUS_RELOKASI'] = 'BELUM DIPASANGKAN'
+    receivers = df[df['KATEGORI_AWAL'].eq('TAMBAH UNIT')].sort_values([tx, 'SCORE'], ascending=False)
+    used = set()
+
+    def geo(a, b):
+        d = jarak_km(a, b)
+        return (1 if np.isfinite(d) and d <= RADIUS_KM else (2 if a['UP3'] == b['UP3'] else 3), d)
+
+    def label(r):
+        return f"{r['ID_SPKLU']} - {r['Nama Stasiun']}"
+
     for i, rec in receivers.iterrows():
         candidates = []
         unknown = False
-        blocked = False
+        unknown_energy = False
         new = rec['BIAYA']
         for j, donor in donors.iterrows():
             if j in used or donor['Nama Stasiun'] == rec['Nama Stasiun']:
                 continue
             ratio = donor['KAPASITAS']/rec['KAPASITAS']
-            if not 1-TOLERANSI_KAPASITAS-1e-9 <= ratio <= 1+TOLERANSI_KAPASITAS+1e-9:
+            if not 0.8-1e-9 <= ratio <= 1.2+1e-9:
                 continue
-            distance = jarak_km(donor, rec)
-            priority = 1 if np.isfinite(distance) and distance <= RADIUS_KM else (2 if donor['UP3'] == rec['UP3'] else 3)
+            minimum = donor['MIN_KAPASITAS_PENGGANTI']
+            if not np.isfinite(minimum):
+                unknown_energy = True
+                continue
+            if minimum >= donor['KAPASITAS']:
+                continue
+            priority, distance = geo(donor, rec)
             cost = donor['BIAYA_RELOKASI']
+            pool = donors[(donors['KATEGORI_AWAL'] == 'POTENSI RELOKASI') & ~donors.index.isin(used | {j}) & donors['KAPASITAS'].lt(donor['KAPASITAS']) & donors['KAPASITAS'].ge(minimum) & donors['Nama Stasiun'].ne(donor['Nama Stasiun']) & donors['Nama Stasiun'].ne(rec['Nama Stasiun'])]
+            replacements = []
+            for k, r in pool.iterrows():
+                pr, dist = geo(r, donor)
+                replacements.append(((pr, dist if np.isfinite(dist) else float('inf'), r[tx], -r['KAPASITAS'], str(r['ID_SPKLU'])), k, dist))
+            replacement = min(replacements, key=lambda x:x[0]) if replacements else None
+            optimal = donor['KATEGORI_AWAL'] == 'OPTIMAL'
+            if optimal and replacement is None:
+                continue
             if not np.isfinite([cost, new]).all() or cost <= 0 or new <= 0:
                 unknown = True
                 continue
             if cost > new:
                 continue
-            pool = df[valid & df['REKOMENDASI'].eq('OPTIMAL') & df[tx].gt(0) & ~df.index.isin(used_replacement) & df['Nama Stasiun'].ne(donor['Nama Stasiun'])].copy()
-            pool['DIST'] = pool.apply(lambda r: jarak_km(donor, r), axis=1) if not pool.empty else pd.Series(dtype=float)
-            pool = pool[pool['DIST'].le(RADIUS_PENGGANTI_KM)]
-            if pool.empty:
-                blocked = True
-                df.loc[j, 'STATUS_RELOKASI'] = 'DITUNDA - CAKUPAN LAYANAN'
-                continue
-            replacement = pool.sort_values(['DIST', 'SCORE'], ascending=[True, False]).iloc[0]
-            candidates.append((priority, distance if np.isfinite(distance) else float('inf'), ratio < 1, abs(ratio-1), cost, donor[tx], donor['SCORE'], str(donor['ID_SPKLU']), j, replacement, distance))
+            key = (optimal, priority, distance if np.isfinite(distance) else float('inf'), ratio < 1, abs(ratio-1), cost, donor[tx], donor['SCORE'], str(donor['ID_SPKLU']))
+            candidates.append((key, j, replacement, distance, priority, cost))
         if not candidates:
-            method = 'PERLU VALIDASI BIAYA' if unknown else ('PENGADAAN BARU' if np.isfinite(new) and new > 0 else 'PERLU VALIDASI BIAYA')
-            reason = 'Biaya belum lengkap' if method == 'PERLU VALIDASI BIAYA' else ('Donor ekonomis tidak memiliki alternatif layanan' if blocked else 'Tidak ada donor tersedia yang sesuai dan ekonomis')
+            method = 'PERLU VALIDASI BIAYA' if unknown or not np.isfinite(new) or new <= 0 else ('PERLU VALIDASI ENERGI' if unknown_energy else 'PENGADAAN BARU')
+            reason = 'Biaya belum lengkap' if method == 'PERLU VALIDASI BIAYA' else ('RATA2KWH donor belum valid' if method == 'PERLU VALIDASI ENERGI' else 'Tidak ada donor sesuai, ekonomis dan memenuhi syarat pengganti')
             df.loc[i, ['METODE_TAMBAH_UNIT', 'ALASAN_MATCHING', 'REKOMENDASI_DETAIL']] = [method, reason, f'TAMBAH UNIT ({method}: {reason})']
+            if method == 'PENGADAAN BARU':
+                df.loc[i, 'KAPASITAS_PASCA'] = 2 * rec['KAPASITAS']
+                df.loc[i, 'PERAN_RELOKASI'] = 'PENERIMA PENGADAAN'
             continue
-        priority, _, _, _, cost, _, _, _, j, replacement, distance = min(candidates, key=lambda x: x[:8])
-        donor = df.loc[j]
+        _, j, replacement, distance, priority, cost = min(candidates, key=lambda x:x[0])
+        donor = donors.loc[j]
         used.add(j)
-        used_replacement.add(replacement.name)
-        df.loc[i, ['ID_DONOR', 'UP3_DONOR', 'METODE_TAMBAH_UNIT', 'ALASAN_MATCHING']] = [str(donor['ID_SPKLU']), donor['UP3'], 'RELOKASI', 'Usulan; verifikasi teknis, biaya dan cakupan layanan']
+        df.loc[i, 'PERAN_RELOKASI'] = 'PENERIMA'
+        df.loc[j, 'PERAN_RELOKASI'] = 'DONOR UTAMA'
+        df.loc[i, 'KAPASITAS_PASCA'] = rec['KAPASITAS'] + donor['KAPASITAS']
+        df.loc[i, ['ID_DONOR', 'UP3_DONOR', 'METODE_TAMBAH_UNIT', 'ALASAN_MATCHING']] = [str(donor['ID_SPKLU']), donor['UP3'], 'RELOKASI', 'Usulan; verifikasi biaya total sesuai skenario, teknis dan cakupan seluruh lokasi']
         df.loc[i, ['JARAK_DONOR_KM', 'KAPASITAS_DONOR', 'SELISIH_KAPASITAS_PERSEN', 'PRIORITAS_MATCHING', 'ESTIMASI_BIAYA_RELOKASI', 'PENGHEMATAN', 'KAPASITAS_SETELAH_RELOKASI']] = [distance, donor['KAPASITAS'], (donor['KAPASITAS']/rec['KAPASITAS']-1)*100, priority, cost, new-cost, rec['KAPASITAS']+donor['KAPASITAS']]
-        df.loc[i, 'REKOMENDASI_DETAIL'] = f"TAMBAH UNIT (Usulan dari: {donor['ID_SPKLU']} - {donor['Nama Stasiun']})"
-        df.loc[j, 'REKOMENDASI_DETAIL'] = f"POTENSI RELOKASI (Usulan ke: {rec['ID_SPKLU']} - {rec['Nama Stasiun']})"
-        df.loc[j, 'STATUS_RELOKASI'] = 'USULAN - VERIFIKASI TEKNIS DAN CAKUPAN'
-        df.loc[j, 'ID_PENGGANTI'] = str(replacement['ID_SPKLU'])
-        df.loc[j, 'JARAK_PENGGANTI_KM'] = replacement['DIST']
-        df.loc[j, 'PENGGANTI_LOKASI'] = f"{replacement['ID_SPKLU']} - {replacement['Nama Stasiun']} (verifikasi sisa kapasitas, uptime dan konektor)"
+        df.loc[i, 'REKOMENDASI_DETAIL'] = f"TAMBAH UNIT (Usulan dari: {label(donor)})"
+        df.loc[j, 'REKOMENDASI'] = 'POTENSI RELOKASI'
+        df.loc[j, 'REKOMENDASI_DETAIL'] = f"POTENSI RELOKASI (Asal kategori {donor['KATEGORI_AWAL']}; usulan ke: {label(rec)})"
+        df.loc[j, 'ID_PENERIMA'] = str(rec['ID_SPKLU'])
+        df.loc[j, 'STATUS_RELOKASI'] = 'USULAN - VERIFIKASI TEKNIS, BIAYA DAN CAKUPAN'
+        if replacement is None:
+            df.loc[j, 'METODE_PENGGANTI'] = 'PENGADAAN BARU'
+            df.loc[j, 'PENGGANTI_LOKASI'] = f'Pengadaan unit baru di lokasi donor; minimum {donor["MIN_KAPASITAS_PENGGANTI"]:.2f} kW, di bawah {donor["KAPASITAS"]:g} kW'
+            df.loc[j, 'KAPASITAS_PASCA'] = np.nan
+        else:
+            _, k, dist = replacement
+            r = donors.loc[k]
+            used.add(k)
+            df.loc[k, 'PERAN_RELOKASI'] = 'UNIT PENGGANTI'
+            df.loc[k, 'KAPASITAS_PASCA'] = 0
+            df.loc[j, 'KAPASITAS_PASCA'] = r['KAPASITAS']
+            df.loc[j, 'METODE_PENGGANTI'] = 'RELOKASI UNIT EKSISTING'
+            df.loc[j, 'ID_PENGGANTI'] = str(r['ID_SPKLU'])
+            df.loc[j, 'JARAK_PENGGANTI_KM'] = dist
+            df.loc[j, 'KAPASITAS_PENGGANTI'] = r['KAPASITAS']
+            df.loc[j, 'PENGGANTI_LOKASI'] = f"Unit fisik dari {label(r)} ({r['KAPASITAS']} kW) ke lokasi donor"
+            df.loc[k, 'REKOMENDASI_DETAIL'] = f"POTENSI RELOKASI (Unit pengganti ke: {label(donor)})"
+            df.loc[k, 'ID_PENERIMA'] = str(donor['ID_SPKLU'])
+            df.loc[k, 'ID_DONOR_UTAMA'] = str(donor['ID_SPKLU'])
+            df.loc[k, 'STATUS_RELOKASI'] = 'USULAN PENGGANTI - VALIDASI CAKUPAN ASAL'
+            df.loc[k, 'CATATAN_LOKASI_ASAL'] = 'Lokasi asal unit pengganti berpotensi kosong; wajib kajian cakupan dan biaya tambahan sebelum persetujuan'
+            df.loc[k, 'PENGGANTI_LOKASI'] = 'Belum ditentukan; kajian cakupan lokasi asal unit pengganti'
+        df.loc[i, 'METODE_PENGGANTI'] = df.loc[j, 'METODE_PENGGANTI']
+        df.loc[i, 'ID_PENGGANTI'] = df.loc[j, 'ID_PENGGANTI']
+        df.loc[i, 'KAPASITAS_PENGGANTI'] = df.loc[j, 'KAPASITAS_PENGGANTI']
+        df.loc[i, 'STATUS_RELOKASI'] = 'USULAN - BELUM DISETUJUI'
     return df
 
 
@@ -193,6 +254,8 @@ def main():
             df.loc[valid, 'SCORE'] = np.divide(d_neg, d_pos + d_neg, out=np.full_like(d_neg, 0.5), where=(d_pos + d_neg) > 0)
 
         df = buat_rekomendasi(df, valid)
+        df['Latitude'] = df['LATITUDE']
+        df['Longitude'] = df['LONGITUDE']
 
         # Urutkan hasil dari skor tertinggi
         df = df.sort_values(by='SCORE', ascending=False)
@@ -209,8 +272,8 @@ def main():
             "keterangan_biaya": "BIAYA penerima dibandingkan dengan BIAYARELOKASI donor (total pemindahan dan pengganti donor); tanpa tarif per km",
             "toleransi_kapasitas": TOLERANSI_KAPASITAS,
             "radius_pengganti_km": RADIUS_PENGGANTI_KM,
-            "keterangan_donor_cadangan": "Tidak menggunakan SPKLU OPTIMAL sebagai donor",
-            "keterangan_pengganti": "Kandidat OPTIMAL aktif dalam radius 25 km; wajib verifikasi sisa kapasitas dan uptime"
+            "keterangan_donor_cadangan": "OPTIMAL hanya jika tidak ada donor POTENSI RELOKASI yang layak dan wajib memiliki pengganti fisik POTENSI RELOKASI",
+            "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; donor utama boleh pengadaan pengganti baru"
         }
         with open('ahp_results.json', 'w') as f:
             json.dump(ahp_output, f, indent=4)
