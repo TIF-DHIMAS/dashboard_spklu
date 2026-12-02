@@ -94,3 +94,5 @@ def main():
         df_m = df_m.apply(pd.to_numeric, errors='coerce')
         matrix = df_m.values
         if matrix.shape != (5, 5) or not np.isfinite(matrix).all() or (matrix <= 0).any():
+            raise ValueError("Matriks AHP harus 5x5 dengan nilai positif dan lengkap")
+        weights = (matrix / matrix.sum(axis=0)).mean(axis=1)
