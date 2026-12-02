@@ -16,9 +16,9 @@
         "RATA2TRANSAKSI":216,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.886874629,
+        "SCORE":0.8868746322,
         "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 2398 - SPKLU TAMAN KOTA INTAN NGABANG, 60.0 kW)",
+        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 53 - SPKLU GAIA MALL, 60.0 kW)",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -38,9 +38,9 @@
         "RATA2TRANSAKSI":216,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.886874629,
+        "SCORE":0.8868746322,
         "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 2320 - SPKLU PAUL SQUARE BALAI KARANGAN, 50.0 kW)",
+        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 452 - SPKLU PLN UID KALBAR, 50.0 kW)",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -60,9 +60,9 @@
         "RATA2TRANSAKSI":216,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.886874629,
+        "SCORE":0.8868746322,
         "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 247 - SPKLU PLN UP3 SANGGAU, 60.0 kW)",
+        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1895 - SPKLU (ARISTA POWER) BYD PONTIANAK, 60.0 kW)",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -82,9 +82,9 @@
         "RATA2TRANSAKSI":4,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.2829257338,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 452 - SPKLU PLN UID KALBAR, 50.0 kW)",
+        "SCORE":0.2829257347,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -104,9 +104,9 @@
         "RATA2TRANSAKSI":3,
         "BLTH":"9-2024",
         "UMUR":2,
-        "SCORE":0.2819064088,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1064 - SPKLU TEPUAI, 22.0 kW)",
+        "SCORE":0.2819064096,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL (DIGUNAKAN SEBAGAI DONOR) -> Ke: 1304 - SPKLU HOTEL BORNEO",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -126,9 +126,9 @@
         "RATA2TRANSAKSI":5,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.2818269225,
+        "SCORE":0.2818269234,
         "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1122 - SPKLU PLN ULP SUKADANA, 30.0 kW)",
+        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1024 - SPKLU GOLDEN TULIP, 22.0 kW)",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -148,9 +148,9 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"3-2025",
         "UMUR":2,
-        "SCORE":0.2809211725,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1341 - SPKLU ULP NGABANG, 22.0 kW)",
+        "SCORE":0.2809211734,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -170,9 +170,9 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.2799698506,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1324 - SPKLU KJ SENAKIN, 22.0 kW)",
+        "SCORE":0.2799698514,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -192,9 +192,9 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.2799698506,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 1133 - SPKLU PLN KJ SIDUK, 22.0 kW)",
+        "SCORE":0.2799698514,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -214,9 +214,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"3-2026",
         "UMUR":1,
-        "SCORE":0.2797196125,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 839 - SPKLU PLN ULP BENGKAYANG, 22.0 kW)",
+        "SCORE":0.2797196133,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -236,9 +236,9 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"1-2025",
         "UMUR":2,
-        "SCORE":0.2796791431,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 451 - SPKLU PLN ULP PEMANGKAT, 7.4 kW)",
+        "SCORE":0.279679144,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -258,9 +258,9 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"5-2024",
         "UMUR":3,
-        "SCORE":0.2791693029,
-        "REKOMENDASI":"TAMBAH UNIT",
-        "REKOMENDASI_DETAIL":"TAMBAH UNIT (Dari: 648 - SPKLU PLN ULP SEI DURI, 7.4 kW)",
+        "SCORE":0.2791693037,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -280,9 +280,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.2790522511,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.279052252,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -302,9 +302,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.2787678137,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.2787678146,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -324,9 +324,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.2782593022,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.278259303,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -346,9 +346,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"6-2023",
         "UMUR":4,
-        "SCORE":0.2779090045,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.2779090053,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -368,14 +368,14 @@
         "RATA2TRANSAKSI":46,
         "BLTH":"8-2025",
         "UMUR":1,
-        "SCORE":0.2573696939,
+        "SCORE":0.2573696949,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU Sungai Pinyuh",
-        "Alamat":"Jl. Pontianak \u2013 Sei Pinyuh, Kec Sungai Pinyuh, Mempawah, Kalimantan Barat",
+        "Alamat":"Jl. Pontianak – Sei Pinyuh, Kec Sungai Pinyuh, Mempawah, Kalimantan Barat",
         "Latitude":0.272357,
         "Longitude":109.073985,
         "Provinsi":"Kalimantan Barat",
@@ -390,7 +390,7 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"8-2025",
         "UMUR":1,
-        "SCORE":0.1625035091,
+        "SCORE":0.1625035096,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -412,9 +412,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"12-2025",
         "UMUR":1,
-        "SCORE":0.1612728577,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.1612728582,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -434,9 +434,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"8-2025",
         "UMUR":1,
-        "SCORE":0.1611315757,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.1611315763,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -456,7 +456,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.1603051725,
+        "SCORE":0.1603051731,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -478,9 +478,9 @@
         "RATA2TRANSAKSI":5,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.1219717586,
+        "SCORE":0.1219717591,
         "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL (DIGUNAKAN SEBAGAI DONOR) -> Ke: 455 - SPKLU PLN UP3 PONTIANAK",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -500,9 +500,9 @@
         "RATA2TRANSAKSI":16,
         "BLTH":"11-2023",
         "UMUR":3,
-        "SCORE":0.1101268727,
+        "SCORE":0.1101268731,
         "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL (DIGUNAKAN SEBAGAI DONOR) -> Ke: 455 - SPKLU PLN UP3 PONTIANAK",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -522,9 +522,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.1031745282,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.1031745286,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -544,7 +544,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"5-2024",
         "UMUR":3,
-        "SCORE":0.1027461907,
+        "SCORE":0.1027461911,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -566,9 +566,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"5-2024",
         "UMUR":3,
-        "SCORE":0.1023064619,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.1023064623,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -588,9 +588,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.1009076593,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.1009076596,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -610,7 +610,7 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.0977188667,
+        "SCORE":0.097718867,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -632,7 +632,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.0971486948,
+        "SCORE":0.0971486952,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -654,7 +654,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"8-2025",
         "UMUR":1,
-        "SCORE":0.0957153301,
+        "SCORE":0.0957153305,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -676,9 +676,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"1-2025",
         "UMUR":2,
-        "SCORE":0.0934409924,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0934409928,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -698,9 +698,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"3-2025",
         "UMUR":2,
-        "SCORE":0.0934409924,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0934409928,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -720,7 +720,7 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0928139959,
+        "SCORE":0.0928139962,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -742,9 +742,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.0918439993,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0918439996,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -764,9 +764,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0918439993,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0918439996,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -786,7 +786,7 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.0912282264,
+        "SCORE":0.0912282268,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -808,7 +808,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0910700537,
+        "SCORE":0.091070054,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -830,7 +830,7 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0907522996,
+        "SCORE":0.0907522999,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -852,10 +852,10 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.0907522996,
+        "SCORE":0.0907522999,
         "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 845 - SPKLU GOR PLN A YANI",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: spklu_5 - SPKLU KTAMB MEMPAWAH"
+        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PLN ULP BENGKAYANG",
@@ -874,10 +874,10 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.090549171,
+        "SCORE":0.0905491713,
         "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 849 - SPKLU HOTEL MAHKOTA",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 1071 - SPKLU KJ SELUAS"
+        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU KJ SENAKIN",
@@ -896,10 +896,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"8-2024",
         "UMUR":2,
-        "SCORE":0.090350643,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 1038 - SPKLU MITRA ANDA",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: spklu_5 - SPKLU KTAMB MEMPAWAH"
+        "SCORE":0.0903506433,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PLN ULP PEMANGKAT",
@@ -918,10 +918,10 @@
         "RATA2TRANSAKSI":1,
         "BLTH":"5-2024",
         "UMUR":3,
-        "SCORE":0.0901456293,
+        "SCORE":0.0901456296,
         "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 660 - SPKLU PLN ULP SEI JAWI",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 1071 - SPKLU KJ SELUAS"
+        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU TEPUAI",
@@ -940,10 +940,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0901072196,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 1024 - SPKLU GOLDEN TULIP",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 739 - SPKLU PLN ULP SEKADAU"
+        "SCORE":0.0901072199,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PLN KJ SIDUK",
@@ -962,10 +962,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0901072196,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: spklu_2 - SPKLU FKIP KAMPUS UNTAN",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 1122 - SPKLU PLN ULP SUKADANA"
+        "SCORE":0.0901072199,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PLN ULP SEI DURI",
@@ -984,10 +984,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"5-2024",
         "UMUR":3,
-        "SCORE":0.089229782,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (OPTIMAL-CADANGAN) \u2192 Ke: 453 - SPKLU HOTEL MAESTRO PONTIANAK",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 1071 - SPKLU KJ SELUAS"
+        "SCORE":0.0892297824,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU ULP SAMBAS",
@@ -1006,7 +1006,7 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.0890068985,
+        "SCORE":0.0890068989,
         "REKOMENDASI":"OPTIMAL",
         "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
@@ -1028,9 +1028,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.0880509221,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0880509225,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1050,9 +1050,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2023",
         "UMUR":3,
-        "SCORE":0.0877295765,
-        "REKOMENDASI":"OPTIMAL",
-        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "SCORE":0.0877295769,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1072,9 +1072,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2023",
         "UMUR":3,
-        "SCORE":0.0875813254,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0875813257,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1094,9 +1094,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2023",
         "UMUR":3,
-        "SCORE":0.0875270345,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0875270349,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1116,9 +1116,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.0875270345,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0875270349,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1138,9 +1138,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"7-2022",
         "UMUR":4,
-        "SCORE":0.0860927579,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0860927583,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1160,9 +1160,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"7-2022",
         "UMUR":4,
-        "SCORE":0.0860115101,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0860115104,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1182,10 +1182,10 @@
         "RATA2TRANSAKSI":4,
         "BLTH":"12-2024",
         "UMUR":2,
-        "SCORE":0.0847000665,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (RELOKASI) \u2192 Ke: 838 - SPKLU GUDANG CEMARA",
-        "PENGGANTI_LOKASI":"Tidak ada pengganti di wilayah yang sama"
+        "SCORE":0.0847000668,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL (DIGUNAKAN SEBAGAI DONOR) -> Ke: 455 - SPKLU PLN UP3 PONTIANAK",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PLN ULP SUKADANA",
@@ -1204,10 +1204,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0758244823,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (RELOKASI) \u2192 Ke: 1304 - SPKLU HOTEL BORNEO",
-        "PENGGANTI_LOKASI":"Tidak ada pengganti di wilayah yang sama"
+        "SCORE":0.0758244825,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PUTUSSIBAU",
@@ -1226,9 +1226,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0758244823,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0758244825,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1248,10 +1248,10 @@
         "RATA2TRANSAKSI":5,
         "BLTH":"6-2024",
         "UMUR":3,
-        "SCORE":0.0716321937,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (RELOKASI) \u2192 Ke: 455 - SPKLU PLN UP3 PONTIANAK",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 739 - SPKLU PLN ULP SEKADAU"
+        "SCORE":0.071632194,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU PAUL SQUARE BALAI KARANGAN",
@@ -1270,10 +1270,10 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"8-2025",
         "UMUR":1,
-        "SCORE":0.0697697174,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (RELOKASI) \u2192 Ke: 455 - SPKLU PLN UP3 PONTIANAK",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: 739 - SPKLU PLN ULP SEKADAU"
+        "SCORE":0.0697697176,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     },
     {
         "Nama Stasiun":"SPKLU ULP SINTANG",
@@ -1292,9 +1292,9 @@
         "RATA2TRANSAKSI":2,
         "BLTH":"11-2024",
         "UMUR":2,
-        "SCORE":0.0654906397,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI",
+        "SCORE":0.0654906399,
+        "REKOMENDASI":"OPTIMAL",
+        "REKOMENDASI_DETAIL":"OPTIMAL",
         "PENGGANTI_LOKASI":"-"
     },
     {
@@ -1314,9 +1314,9 @@
         "RATA2TRANSAKSI":0,
         "BLTH":"12-2021",
         "UMUR":5,
-        "SCORE":0.0645187512,
-        "REKOMENDASI":"POTENSI RELOKASI",
-        "REKOMENDASI_DETAIL":"POTENSI RELOKASI (RELOKASI) \u2192 Ke: 455 - SPKLU PLN UP3 PONTIANAK",
-        "PENGGANTI_LOKASI":"Pengganti di wilayah: spklu_5 - SPKLU KTAMB MEMPAWAH"
+        "SCORE":0.0645187515,
+        "REKOMENDASI":"EVALUASI PEMANFAATAN",
+        "REKOMENDASI_DETAIL":"EVALUASI PEMANFAATAN",
+        "PENGGANTI_LOKASI":"-"
     }
 ]
