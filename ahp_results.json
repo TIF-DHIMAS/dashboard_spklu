@@ -9,6 +9,8 @@
         "Umur": 0.051061
     },
     "radius_km": 25.0,
+    "min_umur_relokasi_eksklusif": 1.0,
+    "aturan_umur": "Donor utama, cadangan dan pengganti wajib berumur lebih dari 1 tahun",
     "keterangan_biaya": "BIAYA penerima dibandingkan dengan BIAYARELOKASI donor (total pemindahan dan pengganti donor); tanpa tarif per km",
     "toleransi_kapasitas": 0.2,
     "radius_pengganti_km": 25.0,
