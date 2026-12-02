@@ -1,237 +1,64 @@
-let map;
-let markerLayer = L.layerGroup();
-let rawData = [];
-let ahpData = null;
-
-// ==========================
-// 1. INIT MAP
-// ==========================
-function initMap() {
-    map = L.map('map').setView([-0.026330, 109.342504], 7);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    markerLayer.addTo(map);
-    addLegend(map);
+let map, markerLayer, rawData=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=2)=>v==null||v===''||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:d});
+const rp=v=>v==null?'—':'Rp '+num(v,0);
+const label=r=>r?`${r.ID_SPKLU} - ${r['Nama Stasiun']}`:'—';
+const find=id=>rawData.find(r=>String(r.ID_SPKLU)===String(id));
+const color=r=>r.PERAN_RELOKASI==='UNIT PENGGANTI'?'#8055a5':({'OPTIMAL':'#198754','TAMBAH UNIT':'#e5a000','POTENSI RELOKASI':'#dc3545'}[r.REKOMENDASI]||'#64748b');
+const coord=r=>r&&r.Latitude!=null&&r.Longitude!=null&&Number.isFinite(+r.Latitude)&&Number.isFinite(+r.Longitude)&&Math.abs(+r.Latitude)<=90&&Math.abs(+r.Longitude)<=180&&!(+r.Latitude===0&&+r.Longitude===0)?[+r.Latitude,+r.Longitude]:null;
+function fill(id,values){const s=$(id);s.replaceChildren(new Option('Semua','ALL'));values.forEach(v=>s.add(new Option(v,v)));}
+function details(r)
+{
+    const donor=find(r.ID_DONOR),target=find(r.ID_PENERIMA),rep=find(r.ID_PENGGANTI);return `<strong>
+    ${esc(r.REKOMENDASI)}</strong><br><small>${esc(r.PERAN_RELOKASI||'—')} · Awal: ${esc(r.KATEGORI_AWAL)}</small>
+    <br>${donor?'Donor: '+esc(label(donor))+' · '+num(r.JARAK_DONOR_KM)+' km<br>':''}${target?'Tujuan fisik: '+esc(label(target))+'<br>':''}${rep?'Pengganti fisik: '+esc(label(rep))+' · '+num(r.KAPASITAS_PENGGANTI)+' kW<br>':''}
+    ${r.METODE_PENGGANTI==='PENGADAAN BARU'?'Pengganti: pengadaan baru<br>':''}
+    <small>${esc(r.STATUS_RELOKASI)} ${esc(r.CATATAN_LOKASI_ASAL==='-'?'':r.CATATAN_LOKASI_ASAL)} ${esc(r.ALASAN_MATCHING==='-'?'':r.ALASAN_MATCHING)}</small>`;
 }
-
-// ==========================
-// 2. LEGEND
-// ==========================
-function addLegend(map) {
-    const legend = L.control({ position: 'bottomright' });
-
-    legend.onAdd = function () {
-        const div = L.DomUtil.create('div', 'info legend');
-
-        const labels = [
-            { color: '#1e7e34', text: 'Optimal' },
-            { color: '#f57f17', text: 'Tambah Unit' },
-            { color: '#d93025', text: 'Potensi Relokasi' }
-        ];
-
-        div.style = `
-            background:white;
-            padding:10px;
-            border-radius:6px;
-            font-size:12px;
-        `;
-
-        div.innerHTML = '<b>Status</b><br>';
-
-        labels.forEach(item => {
-            div.innerHTML += `
-                <div>
-                    <span style="
-                        background:${item.color};
-                        width:12px;
-                        height:12px;
-                        display:inline-block;
-                        border-radius:50%;
-                        margin-right:6px;
-                    "></span>
-                    ${item.text}
-                </div>
-            `;
-        });
-
-        return div;
-    };
-
-    legend.addTo(map);
-}
-
-// ==========================
-// 3. FETCH DATA
-// ==========================
-async function fetchData() {
-    try {
-        // AHP
-        const ahpResponse = await fetch('ahp_results.json');
-        ahpData = await ahpResponse.json();
-        renderAHPTable(ahpData);
-
-        // DATA SPKLU
-        const response = await fetch('data_spklu.json');
-        rawData = await response.json();
-
-        if (!rawData || rawData.length === 0) {
-            console.warn("Data kosong!");
-        }
-
-        populateKapasitasFilter(rawData);
-        renderDashboard(rawData);
-
-    } catch (error) {
-        console.error("Gagal load JSON:", error);
-    }
-}
-
-// ==========================
-// 4. AHP TABLE
-// ==========================
-function renderAHPTable(data) {
-    const ahpBody = document.getElementById('ahpWeightBody');
-    const ahpFooter = document.getElementById('ahpFooter');
-
-    if (!data || data.error) {
-        ahpBody.innerHTML = `<tr><td colspan="5" class="text-danger">AHP Error</td></tr>`;
-        return;
-    }
-
-    const w = data.weights;
-
-    ahpBody.innerHTML = `
-        <tr class="text-center fw-bold text-primary">
-            <td>${w.Transaksi}</td>
-            <td>${w['Pengguna EV']}</td>
-            <td>${w.Kapasitas}</td>
-            <td>${w.Biaya}</td>
-            <td>${w.Umur}</td>
-        </tr>
-    `;
-
-    const status = data.is_consistent
-        ? '<span class="text-success">Konsisten (dibawah 0.1)</span>'
-        : '<span class="text-danger">Tidak Konsisten</span>';
-
-    ahpFooter.innerHTML = `Hasil Perhitungan Konsistensi CR: <b>${data.cr}</b> ${status}`;
-}
-
-// ==========================
-// 5. FILTER DROPDOWN
-// ==========================
-function populateKapasitasFilter(data) {
-    const select = document.getElementById('filterKapasitas');
-
-    const capacities = [...new Set(data.map(d => d.KAPASITAS))].sort((a, b) => a - b);
-
-    select.innerHTML = '<option value="ALL">SEMUA</option>';
-
-    capacities.forEach(cap => {
-        const opt = document.createElement('option');
-        opt.value = cap;
-        opt.innerHTML = `${cap} kW`;
-        select.appendChild(opt);
-    });
-}
-
-// ==========================
-// 6. FILTER LOGIC
-// ==========================
-function applyFilters() {
-    const fUP3 = document.getElementById('filterUP3').value;
-    const fType = document.getElementById('filterType').value;
-    const fCap = document.getElementById('filterKapasitas').value;
-    const fStatus = document.getElementById('filterStatus').value;
-
-    const filtered = rawData.filter(item => {
-        return (
-            (fUP3 === 'ALL' || item.UP3 === fUP3) &&
-            (fType === 'ALL' || item['TYPE CHARGE'] === fType) &&
-            (fCap === 'ALL' || item.KAPASITAS.toString() === fCap) &&
-            (fStatus === 'ALL' || item.REKOMENDASI.includes(fStatus))
-        );
-    });
-
-    renderDashboard(filtered);
-}
-
-// ==========================
-// 7. RENDER DASHBOARD
-// ==========================
-function renderDashboard(data) {
+function applyFilters(){const rows=rawData.filter(r=>[['filterUP3','UP3'],['filterType','TYPE CHARGE'],['filterKapasitas','KAPASITAS'],['filterStatus','REKOMENDASI'],['filterRole','PERAN_RELOKASI']].every(([id,k])=>$(id).value==='ALL'||String(r[k])===$(id).value));render(rows);}
+function render(rows)
+{
     markerLayer.clearLayers();
-
-    const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = '';
-
-    data.forEach(item => {
-
-        const score = parseFloat(item.SCORE || 0).toFixed(4);
-
-        const nama = item['Nama Stasiun'] || '-';
-        const id = item.ID_SPKLU ? parseInt(item.ID_SPKLU) : '-';
-        const display = `${id} - ${nama}`;
-
-        const ulp = item.ULP || '-';
-
-        // badge warna
-        let badge = 'bg-success';
-        if (item.REKOMENDASI.includes('POTENSI RELOKASI')) badge = 'bg-danger';
-        if (item.REKOMENDASI.includes('TAMBAH')) badge = 'bg-warning text-dark';
-
-        // TABLE
-        tbody.innerHTML += `
-            <tr>
-                <td class="fw-bold">${display}</td>
-                <td>${ulp}</td>
-                <td>${item['TYPE CHARGE'] || '-'}</td>
-                <td class="text-center">${item.KAPASITAS || 0}</td>
-                <td class="text-center text-primary fw-bold">${score}</td>
-                <td><span class="badge ${badge}">  ${item.REKOMENDASI_DETAIL || item.REKOMENDASI}</span>
-                    <br> <small class="text-muted">${item.PENGGANTI_LOKASI || ''}   </small> </td>
-            </tr>
-        `;
-
-        // MAP
-        if (item.Latitude && item.Longitude) {
-            const color =
-                item.REKOMENDASI.includes('RELOKASI') ? '#d93025' :
-                item.REKOMENDASI.includes('TAMBAH') ? '#f57f17' :
-                '#1e7e34';
-
-            const marker = L.circleMarker(
-                [item.Latitude, item.Longitude],
-                {
-                    radius: 8,
-                    fillColor: color,
-                    color: "#fff",
-                    weight: 2,
-                    fillOpacity: 0.9
-                }
-            ).bindPopup(`
-                <b>${display}</b><br>
-                ULP: ${ulp}<br>
-                Rata2 Transaksi: ${item.RATA2TRANSAKSI} Kali<br>
-                Kapasitas: ${item.KAPASITAS} kW / ${item['TYPE CHARGE']}<br>
-                Umur: ${item.UMUR} Tahun<br>
-                Skor: ${score}<br>
-                <b>${item.REKOMENDASI_DETAIL || item.REKOMENDASI}</b><br>
-                ${item.PENGGANTI_LOKASI ? item.PENGGANTI_LOKASI : ''}
-            `);
-
-            markerLayer.addLayer(marker);
-        }
-    });
+    $('tableBody').innerHTML='';
+    const receivers=rows.filter(r=>r.REKOMENDASI==='TAMBAH UNIT');
+    $('summary').innerHTML=[['SPKLU',rows.length],['Tambah unit',receivers.length],['Usulan relokasi',receivers.filter(r=>r.METODE_TAMBAH_UNIT==='RELOKASI').length],['Pengadaan baru',receivers.filter(r=>r.METODE_TAMBAH_UNIT==='PENGADAAN BARU').length],['Potensi hemat',rp(receivers.reduce((s,r)=>s+(Number(r.PENGHEMATAN)||0),0))]].map(([k,v])=>`<div class="col">
+    <div class="card p-3 h-100">
+    <small>${k}</small>
+    <strong class="fs-5">${v}</strong></div></div>`).join('');
+for(const r of rows)
+{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${esc(label(r))}
+    </b><br><small>${esc(r.UP3)} / ${esc(r.ULP)} · ${esc(r['TYPE CHARGE'])}</small></td>
+    <td>${num(r.RATA2TRANSAKSI)}</td>
+    <td>${num(r.RATA2KWH)}</td><td>${num(r.UTILISASI_ENERGI_PERSEN)}%</td>
+    <td>${num(r.KAPASITAS)} → ${num(r.KAPASITAS_PASCA)}<br><small>Min. pengganti: ${num(r.MIN_KAPASITAS_PENGGANTI)} kW</small></td><td>${num(r.SCORE,4)}</td>
+    <td><span class="dot" style="background:${color(r)}"></span>${details(r)}</td>
+    <td>${esc(r.METODE_TAMBAH_UNIT)}<br>Baru: ${rp(r.BIAYA)}<br>Relokasi: ${rp(r.ESTIMASI_BIAYA_RELOKASI)}<br>Hemat: ${rp(r.PENGHEMATAN)}</td>`;$('tableBody').append(tr);const c=coord(r);if(c)
+    {
+        L.circleMarker(c,{radius:8,color:'#fff',weight:2,fillColor:color(r),fillOpacity:.95}).bindPopup(`<b>${esc(label(r))}</b><br>${details(r)}
+    <br>Energi: ${num(r.RATA2KWH)} kWh/bulan`).addTo(markerLayer);const target=find(r.ID_PENERIMA);
+     if(coord(target)&&$('showRoutes').checked)L.polyline([c,coord(target)],{color:color(r),dashArray:'6 5',weight:2}).bindTooltip(esc(label(r)+' → '+label(target))).addTo(markerLayer);
+    }
 }
-
-// ==========================
-// INIT
-// ==========================
-document.addEventListener('DOMContentLoaded', () => {
-    initMap();
-    fetchData();
-});
+if(!rows.length)$('tableBody').innerHTML='<tr><td colspan="8">Tidak ada data sesuai filter.</td></tr>';
+}
+async function init()
+{
+    map=L.map('map').setView([-0.02633,109.342504],7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);markerLayer=L.layerGroup().addTo(map);
+    try{
+        const [a,b]=await Promise.all(['ahp_results.json','data_spklu.json'].map(async u=>
+        {
+            const r=await fetch(u,{cache:'no-store'});
+             if(!r.ok)throw Error(u+' HTTP '+r.status);
+            return r.json();}));if(a.error)throw Error(a.error);
+        if(!Array.isArray(b))throw Error('Format data tidak valid');
+        rawData=b;
+        $('ahpWeightBody').innerHTML='<tr>'+['Transaksi','Pengguna EV','Kapasitas','Biaya','Umur'].map(k=>`<td>${num(a.weights[k]*100,4)}%</td>`).join('')+'</tr>';
+        $('ahpFooter').textContent=`CR: ${a.cr} · ${a.is_consistent?'Konsisten':'Tidak konsisten'}`;
+        for(const [id,k] of [['filterUP3','UP3'],['filterType','TYPE CHARGE'],['filterKapasitas','KAPASITAS'],['filterStatus','REKOMENDASI'],['filterRole','PERAN_RELOKASI']])
+            fill(id,[...new Set(b.map(r=>r[k]).filter(v=>v!=null&&v!==''))].sort());applyFilters();$('message').textContent=b.length?'':'Data kosong';
+             }catch(e){$('message').textContent='Gagal memuat: '+e.message;}}
+document.addEventListener('DOMContentLoaded',init);
