@@ -72,7 +72,7 @@ def buat_rekomendasi(df, valid):
     df.loc[protected, 'REKOMENDASI_DETAIL'] = 'OPTIMALISASI — SPKLU BARU (umur <= 1 tahun; tidak boleh dipindahkan)'
     df['PENGGANTI_LOKASI'] = '-' 
     df['STATUS_RELOKASI'] = '-'
-    # BIAYA_RELOKASI sudah mencakup pemindahan donor dan pengganti donor.
+    # BIAYA_RELOKASI adalah biaya per unit yang dipindahkan.
     # BIAYA pada penerima adalah biaya pengadaan baru; jarak bukan komponen biaya.
     for c in ['LATITUDE', 'LONGITUDE', 'BIAYA_RELOKASI']:
         df[c] = df[c].map(angka) if c in df else np.nan
@@ -80,7 +80,7 @@ def buat_rekomendasi(df, valid):
     df['BIAYA_PENGADAAN_BARU'] = df['BIAYA'].map(angka)
     for c in ['ID_DONOR', 'UP3_DONOR', 'ID_PENGGANTI', 'METODE_TAMBAH_UNIT', 'ALASAN_MATCHING']:
         df[c] = '-'
-    for c in ['JARAK_DONOR_KM', 'KAPASITAS_DONOR', 'SELISIH_KAPASITAS_PERSEN', 'PRIORITAS_MATCHING', 'ESTIMASI_BIAYA_RELOKASI', 'PENGHEMATAN', 'JARAK_PENGGANTI_KM', 'KAPASITAS_SETELAH_RELOKASI']:
+    for c in ['JARAK_DONOR_KM', 'KAPASITAS_DONOR', 'SELISIH_KAPASITAS_PERSEN', 'PRIORITAS_MATCHING', 'BIAYA_RELOKASI_DONOR', 'BIAYA_RELOKASI_PENGGANTI', 'ESTIMASI_BIAYA_RELOKASI', 'PENGHEMATAN', 'JARAK_PENGGANTI_KM', 'KAPASITAS_SETELAH_RELOKASI']:
         df[c] = np.nan
     df['KATEGORI_AWAL'] = df['REKOMENDASI']
     df['RATA2KWH'] = df['RATA2KWH'].map(angka) if 'RATA2KWH' in df else np.nan
@@ -129,15 +129,29 @@ def buat_rekomendasi(df, valid):
             for k, r in pool.iterrows():
                 pr, dist = geo(r, donor)
                 replacements.append(((pr, dist if np.isfinite(dist) else float('inf'), r[tx], -r['KAPASITAS'], str(r['ID_SPKLU'])), k, dist))
-            replacement = min(replacements, key=lambda x:x[0]) if replacements else None
             optimal = donor['KATEGORI_AWAL'] == 'OPTIMAL'
-            if optimal and replacement is None:
-                continue
             if not np.isfinite([cost, new]).all() or cost <= 0 or new <= 0:
                 unknown = True
                 continue
             if cost > new:
                 continue
+            feasible = []
+            for option in replacements:
+                extra = donors.loc[option[1], 'BIAYA_RELOKASI']
+                if not np.isfinite(extra) or extra <= 0:
+                    unknown = True
+                    continue
+                if cost + extra <= new:
+                    feasible.append(option)
+            replacement = min(feasible, key=lambda x:x[0]) if feasible else None
+            if replacement is None:
+                if optimal or replacements:
+                    continue
+                # Harga unit baru pengganti yang lebih kecil belum tersedia.
+                # Jangan menganggap biaya pengadaan pengganti nol.
+                unknown = True
+                continue
+            cost += donors.loc[replacement[1], 'BIAYA_RELOKASI']
             key = (optimal, priority, distance if np.isfinite(distance) else float('inf'), ratio < 1, abs(ratio-1), cost, donor[tx], donor['SCORE'], str(donor['ID_SPKLU']))
             candidates.append((key, j, replacement, distance, priority, cost))
         if not candidates:
@@ -151,6 +165,8 @@ def buat_rekomendasi(df, valid):
         _, j, replacement, distance, priority, cost = min(candidates, key=lambda x:x[0])
         donor = donors.loc[j]
         used.add(j)
+        df.loc[i, 'BIAYA_RELOKASI_DONOR'] = donor['BIAYA_RELOKASI']
+        df.loc[i, 'BIAYA_RELOKASI_PENGGANTI'] = donors.loc[replacement[1], 'BIAYA_RELOKASI']
         df.loc[i, 'PERAN_RELOKASI'] = 'PENERIMA'
         df.loc[j, 'PERAN_RELOKASI'] = 'DONOR UTAMA'
         df.loc[i, 'KAPASITAS_PASCA'] = rec['KAPASITAS'] + donor['KAPASITAS']
@@ -279,11 +295,11 @@ def main():
             "radius_km": RADIUS_KM,
             "min_umur_relokasi_eksklusif": MIN_UMUR_RELOKASI,
             "aturan_umur": "Donor utama, cadangan dan pengganti wajib berumur lebih dari 1 tahun",
-            "keterangan_biaya": "BIAYA penerima dibandingkan dengan BIAYARELOKASI donor (total pemindahan dan pengganti donor); tanpa tarif per km",
+            "keterangan_biaya": "BIAYA penerima dibandingkan dengan jumlah BIAYARELOKASI donor dan unit pengganti fisik; tanpa tarif per km",
             "toleransi_kapasitas": TOLERANSI_KAPASITAS,
             "radius_pengganti_km": RADIUS_PENGGANTI_KM,
             "keterangan_donor_cadangan": "OPTIMAL hanya jika tidak ada donor POTENSI RELOKASI yang layak dan wajib memiliki pengganti fisik POTENSI RELOKASI",
-            "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; donor utama boleh pengadaan pengganti baru"
+            "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
         }
         with open('ahp_results.json', 'w') as f:
             json.dump(ahp_output, f, indent=4)
