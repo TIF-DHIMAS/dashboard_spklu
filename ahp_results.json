@@ -11,9 +11,9 @@
     "radius_km": 25.0,
     "min_umur_relokasi_eksklusif": 1.0,
     "aturan_umur": "Donor utama, cadangan dan pengganti wajib berumur lebih dari 1 tahun",
-    "keterangan_biaya": "BIAYA penerima dibandingkan dengan BIAYARELOKASI donor (total pemindahan dan pengganti donor); tanpa tarif per km",
+    "keterangan_biaya": "BIAYA penerima dibandingkan dengan jumlah BIAYARELOKASI donor dan unit pengganti fisik; tanpa tarif per km",
     "toleransi_kapasitas": 0.2,
     "radius_pengganti_km": 25.0,
     "keterangan_donor_cadangan": "OPTIMAL hanya jika tidak ada donor POTENSI RELOKASI yang layak dan wajib memiliki pengganti fisik POTENSI RELOKASI",
-    "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; donor utama boleh pengadaan pengganti baru"
+    "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
 }
