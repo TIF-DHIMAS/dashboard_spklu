@@ -1,7 +1,5 @@
 {
     "cr": 0.025268,
-    "lambda_max": 5.113202,
-    "ci": 0.028301,
     "is_consistent": true,
     "weights": {
         "Transaksi": 0.396798,
@@ -10,18 +8,6 @@
         "Biaya": 0.078661,
         "Umur": 0.051061
     },
-    "metode_klasifikasi": "Transaksi nol = Evaluasi Pemanfaatan; Transaksi tinggi dan SCORE tinggi = Tambah Unit; Transaksi rendah dan SCORE rendah = Potensi Relokasi; lainnya = Optimal.",
-    "batas_kuantil": {
-        "transaksi_q20": 1.0,
-        "transaksi_q80": 5.0,
-        "score_q20": 0.08769992663149452,
-        "score_q80": 0.2790756623427768
-    },
-    "prioritas_donor": [
-        "OPTIMAL - UP3 sama",
-        "OPTIMAL - UP3 lain",
-        "POTENSI RELOKASI - UP3 sama",
-        "POTENSI RELOKASI - UP3 lain"
-    ],
-    "keterangan_donor": "Setiap donor hanya digunakan satu kali. EVALUASI PEMANFAATAN tidak otomatis menjadi donor."
+    "keterangan_donor_cadangan": "Diambil dari OPTIMAL skor terendah (mendekati batas relokasi)",
+    "keterangan_pengganti": "Dicari dari RELOKASI lain di wilayah yang sama untuk ditingkatkan"
 }
