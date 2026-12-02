@@ -8,6 +8,10 @@
         "Biaya": 0.078661,
         "Umur": 0.051061
     },
+    "radius_km": 25.0,
+    "keterangan_biaya": "BIAYA penerima dibandingkan dengan BIAYARELOKASI donor (total pemindahan dan pengganti donor); tanpa tarif per km",
+    "toleransi_kapasitas": 0.2,
+    "radius_pengganti_km": 25.0,
     "keterangan_donor_cadangan": "Tidak menggunakan SPKLU OPTIMAL sebagai donor",
-    "keterangan_pengganti": "Kandidat OPTIMAL aktif di UP3 yang sama; wajib verifikasi jarak dan kapasitas"
+    "keterangan_pengganti": "Kandidat OPTIMAL aktif dalam radius 25 km; wajib verifikasi sisa kapasitas dan uptime"
 }
