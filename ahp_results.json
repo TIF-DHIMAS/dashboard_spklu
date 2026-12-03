@@ -15,5 +15,5 @@
     "toleransi_kapasitas": 0.2,
     "radius_pengganti_km": 25.0,
     "keterangan_donor_cadangan": "OPTIMAL hanya jika tidak ada donor POTENSI RELOKASI yang layak dan wajib memiliki pengganti fisik POTENSI RELOKASI",
-    "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
+    "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; khusus donor OPTIMAL minimum 50% kapasitas donor dan kebutuhan energi; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
 }
