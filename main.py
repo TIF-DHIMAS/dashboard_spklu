@@ -26,6 +26,7 @@ JAM = 24
 UTIL_TARGET = 0.30
 GROWTH = 1.20
 MIN_KW = 7.0
+MIN_PROPORSI_OPTIMAL = 0.50
 MIN_UMUR_RELOKASI = 1.0  # wajib lebih dari satu tahun
 RADIUS_PENGGANTI_KM = 25.0  # Asumsi awal, dapat disesuaikan
 
@@ -87,6 +88,8 @@ def buat_rekomendasi(df, valid):
     energy = df['RATA2KWH'].where(df['RATA2KWH'].ge(0) & np.isfinite(df['RATA2KWH']))
     df['UTILISASI_ENERGI_PERSEN'] = energy / df['KAPASITAS'].where(df['KAPASITAS'].gt(0)) / (HARI * JAM) * 100
     df['MIN_KAPASITAS_PENGGANTI'] = (energy * GROWTH / (HARI * JAM * UTIL_TARGET)).clip(lower=MIN_KW)
+    optimal_mask = df['KATEGORI_AWAL'].eq('OPTIMAL')
+    df.loc[optimal_mask, 'MIN_KAPASITAS_PENGGANTI'] = np.maximum(df.loc[optimal_mask, 'MIN_KAPASITAS_PENGGANTI'], df.loc[optimal_mask, 'KAPASITAS'] * MIN_PROPORSI_OPTIMAL)
     df['PERAN_RELOKASI'] = '-'
     df['KAPASITAS_PASCA'] = df['KAPASITAS']
     df['CATATAN_ENERGI'] = np.where(energy.isna(), 'RATA2KWH belum valid', 'Estimasi energi bulanan; verifikasi beban puncak')
@@ -133,7 +136,7 @@ def buat_rekomendasi(df, valid):
             if not np.isfinite([cost, new]).all() or cost <= 0 or new <= 0:
                 unknown = True
                 continue
-            if cost > new:
+            if cost >= new:
                 continue
             feasible = []
             for option in replacements:
@@ -141,7 +144,7 @@ def buat_rekomendasi(df, valid):
                 if not np.isfinite(extra) or extra <= 0:
                     unknown = True
                     continue
-                if cost + extra <= new:
+                if cost + extra < new:
                     feasible.append(option)
             replacement = min(feasible, key=lambda x:x[0]) if feasible else None
             if replacement is None:
@@ -299,7 +302,7 @@ def main():
             "toleransi_kapasitas": TOLERANSI_KAPASITAS,
             "radius_pengganti_km": RADIUS_PENGGANTI_KM,
             "keterangan_donor_cadangan": "OPTIMAL hanya jika tidak ada donor POTENSI RELOKASI yang layak dan wajib memiliki pengganti fisik POTENSI RELOKASI",
-            "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
+            "keterangan_pengganti": "Pengganti fisik POTENSI RELOKASI berkapasitas lebih kecil; khusus donor OPTIMAL minimum 50% kapasitas donor dan kebutuhan energi; prioritas radius 25 km, UP3 sama, UP3 lain; pengadaan pengganti baru memerlukan validasi harga terpisah"
         }
         with open('ahp_results.json', 'w') as f:
             json.dump(ahp_output, f, indent=4)
